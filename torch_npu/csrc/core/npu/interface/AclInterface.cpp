@@ -1730,7 +1730,11 @@ bool AclrtPointerGetAttributesExist()
         if (c10_npu::GetSocVersion() < c10_npu::SocVersion::Ascend950) {
             const std::string kMinDriverVersion = "25.5.0";
             if (!IsGteDriverVersion(kMinDriverVersion)) {
-                return false;
+                // The driver package version can be unreadable (e.g. a rebuilt
+                // /usr/local/Ascend missing its version.info) even when the
+                // driver itself is loaded and functional. Fall through to the
+                // symbol probe below, which is the real availability check.
+                ASCEND_LOGW("Unable to read the driver version, fall through to the aclrtPointerGetAttributes symbol probe.");
             }
         }
         const std::string kMinRuntimeVersion = "8.5.0";
